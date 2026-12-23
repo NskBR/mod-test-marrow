@@ -1,0 +1,22 @@
+namespace horizonte
+
+test "impact_grid_rejects_invalid_samples" {
+    let c: Relief = new_relief(0i32, 0i32, 0i32)
+    assert sample(mut c, 0i32, 0i32, -64i32)
+    assert sample(mut c, 120i32, 0i32, 320i32)
+    assert !sample(mut c, 120i32, 120i32, 4i32)
+    assert !sample(mut c, 1i32, 0i32, 4i32)
+    assert !sample(mut c, 0i32, 0i32, 321i32)
+}
+
+test "only_measured_edges" {
+    let s: std.sync.Shared<std.sync.Mutex<marrow.SimState>> = marrow.sim_new()
+    defer marrow.sim_close(move s)
+    let c: Relief = new_relief(0i32, 160i32, 0i32)
+    assert sample(mut c, 0i32, 0i32, 70i32)
+    provide { marrow.SimHostV2(s) } {
+        assert draw(mut c) == 0u32
+        assert sample(mut c, 8i32, 0i32, 72i32)
+        assert draw(mut c) == 1u32
+    }
+}

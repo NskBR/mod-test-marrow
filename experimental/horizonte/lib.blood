@@ -1,0 +1,86 @@
+namespace horizonte
+
+// Height samples belong to one dimension and one impact. Each input is the
+// measured first air block above the final floor, never a predicted depth.
+priv const UNKNOWN: i32 = -32000i32
+
+/// Client-side relief cache. Construct once per impact, drop on world unload.
+pub struct Relief {
+    priv dim: i32
+    priv cx: i32
+    priv cz: i32
+    priv heights: [i32; 961]
+    priv lines: Vec<marrow.BeamSegment>
+}
+
+/// Allocate space for all horizontal and vertical edges of a 31 by 31 grid.
+pub fn new_relief(dim: i32, cx: i32, cz: i32) -> Relief {
+    Relief {
+        dim: dim,
+        cx: cx,
+        cz: cz,
+        heights: [UNKNOWN; 961],
+        lines: Vec.with_capacity<marrow.BeamSegment>(1860u64),
+    }
+}
+
+/// Accept one confirmed terrain sample, expressed relative to the impact.
+pub fn sample(mut cache: Relief, dx: i32, dz: i32, air_y: i32) -> bool {
+    if dx < -120i32 || dx > 120i32 || dz < -120i32 || dz > 120i32 { return false }
+    if dx % 8i32 != 0i32 || dz % 8i32 != 0i32 { return false }
+    if dx * dx + dz * dz > 14400i32 { return false }
+    if air_y < -64i32 || air_y > 320i32 { return false }
+    let col: u64 = ((dx + 120i32) / 8i32).to_u64()
+    let row: u64 = ((dz + 120i32) / 8i32).to_u64()
+    cache.heights[row * 31u64 + col] = air_y
+    true
+}
+
+priv fn edge(mut cache: Relief, camera: marrow.CameraPose, a: u64, b: u64) {
+    let ya: i32 = cache.heights[a]
+    let yb: i32 = cache.heights[b]
+    if ya == UNKNOWN || yb == UNKNOWN { return }
+    let x0: f64 = cache.cx.to_f64() + 0.5f64 - camera.x - 120.0f64
+    let z0: f64 = cache.cz.to_f64() + 0.5f64 - camera.z - 120.0f64
+    let ax: f32 = (x0 + (a % 31u64).to_f64() * 8.0f64).to_f32()
+    let az: f32 = (z0 + (a / 31u64).to_f64() * 8.0f64).to_f32()
+    let bx: f32 = (x0 + (b % 31u64).to_f64() * 8.0f64).to_f32()
+    let bz: f32 = (z0 + (b / 31u64).to_f64() * 8.0f64).to_f32()
+    let color: u32 = if ya == yb { 0x9486BAE8u32 } else { 0xDC347FFFu32 }
+    cache.lines.push(marrow.BeamSegment {
+        rel_start: [ax, (ya.to_f64() - camera.y + 0.25f64).to_f32(), az],
+        rel_end: [bx, (yb.to_f64() - camera.y + 0.25f64).to_f32(), bz],
+        width: 1.4f32,
+        glow_or_dash: 0.0f32,
+        rgba_start: color,
+        rgba_end: color,
+        uv_flags: [1u16, 0u16, 0u16, 0u16],
+    })
+}
+
+/// Submit a single wireframe batch. Detail falls with horizontal distance.
+pub fn draw(mut cache: Relief) -> u32 needs { marrow.Core, marrow.GpuV2 } {
+    let cam: marrow.CameraPose = marrow.Core.camera_pose()
+    if cam.dim != cache.dim { return 0u32 }
+    let dx: f64 = cam.x - cache.cx.to_f64()
+    let dz: f64 = cam.z - cache.cz.to_f64()
+    let d2: f64 = dx * dx + dz * dz
+    if d2 < 16384.0f64 || d2 > 1048576.0f64 { return 0u32 }
+    let stride: u64 = if d2 > 262144.0f64 { 4u64 } else if d2 > 65536.0f64 { 2u64 } else { 1u64 }
+    cache.lines.clear()
+    let row: u64 = 15u64 % stride
+    while row < 31u64 {
+        let col: u64 = 15u64 % stride
+        while col < 31u64 {
+            let a: u64 = row * 31u64 + col
+            if col + stride < 31u64 { edge(mut cache, cam, a, a + stride) }
+            if row + stride < 31u64 { edge(mut cache, cam, a, a + stride * 31u64) }
+            col = col + stride
+        }
+        row = row + stride
+    }
+    if cache.lines.len() > 0u64 {
+        marrow.GpuV2.line_draw(cache.lines.view_of(), false)
+    }
+    cache.lines.len().to_u32()
+}

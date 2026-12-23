@@ -1,0 +1,7 @@
+Package {
+    name: "horizonte"
+    caps: []
+    deps: [
+        Dep { name: "marrow", caps: [] },
+    ]
+}

@@ -1,0 +1,34 @@
+plugins { id 'fabric-loom' version '1.15.5' }
+version='2.10.0'
+group='br.vortex'
+dependencies {
+ minecraft 'com.mojang:minecraft:1.21.1'
+ mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
+ modImplementation 'net.fabricmc:fabric-loader:0.18.4'
+ modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.7+1.21.1'
+}
+tasks.withType(JavaCompile).configureEach { options.release=21; options.encoding='UTF-8' }
+
+
+
+loom { runs { client { runDir "run-mira" } } }
+
+tasks.register("verifySounds", JavaExec) {
+ dependsOn testClasses
+ classpath = sourceSets.test.runtimeClasspath
+ mainClass = "br.vortex.VerifySounds"
+ if (project.hasProperty("compareOld")) args "../old-audio/charge.ogg","../old-audio/vortex.ogg"
+}
+test { failOnNoDiscoveredTests = false }
+check.dependsOn verifySounds
+
+
+
+
+
+
+
+
+
+
+

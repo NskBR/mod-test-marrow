@@ -1,0 +1,16 @@
+{"schemaVersion":1,"id":"rasengan","version":"2.10.0","name":"Rasengan","environment":"client","entrypoints":{"client":["br.vortex.Rasengan"]},"mixins":["rasengan.mixins.json"],"depends":{"minecraft":"1.21.1","fabricloader":">=0.18.4","fabric-api":"*","java":">=21"}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

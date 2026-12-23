@@ -1,0 +1,16 @@
+.gradle/
+build/
+out/
+run/
+run-*/
+logs/
+*.log
+*.class
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+local.properties
+.DS_Store
+Thumbs.db

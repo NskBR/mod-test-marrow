@@ -1,0 +1,12 @@
+{"required":true,"package":"br.vortex.mixin","compatibilityLevel":"JAVA_21","client":["Pose","Cinema","ImpactFov","Labels","Still","Hands","Step","FirstPerson","Aim"],"injectors":{"defaultRequire":1}}
+
+
+
+
+
+
+
+
+
+
+

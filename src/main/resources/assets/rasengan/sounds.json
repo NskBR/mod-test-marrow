@@ -1,0 +1,52 @@
+{
+  "seal": {
+    "sounds": [
+      "rasengan:seal"
+    ]
+  },
+  "charge": {
+    "sounds": [
+      "rasengan:charge"
+    ]
+  },
+  "throw": {
+    "sounds": [
+      "rasengan:throw"
+    ]
+  },
+  "burst": {
+    "sounds": [
+      "rasengan:burst"
+    ]
+  },
+  "hit": {
+    "sounds": [
+      "rasengan:hit"
+    ]
+  },
+  "vortex": {
+    "sounds": [
+      "rasengan:vortex"
+    ]
+  },
+  "vanish": {
+    "sounds": [
+      "rasengan:vanish"
+    ]
+  },
+  "appear": {
+    "sounds": [
+      "rasengan:appear"
+    ]
+  },
+  "dash": {
+    "sounds": [
+      "rasengan:dash"
+    ]
+  },
+  "focus": {
+    "sounds": [
+      "rasengan:focus"
+    ]
+  }
+}

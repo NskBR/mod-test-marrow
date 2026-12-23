@@ -1,0 +1,21 @@
+namespace horizonte
+
+/// Input must be authorized by the integrated host before submission.
+/// A run spans one loaded column of inert stone, inclusive at both ends.
+/// Returns requested edits, not a receipt of committed world changes.
+pub fn submit_stone_run(dim: i32, x: i32, z: i32, bottom: i32, top: i32,
+    stone: u32, air: u32, remaining: i32, allowed: bool) -> i32
+    needs { marrow.WorldRead, marrow.WorldWrite } {
+    if !allowed || stone == air || top < bottom { return 0i32 }
+    if bottom < -64i32 || top > 319i32 { return 0i32 }
+    let count: i32 = top - bottom + 1i32
+    if count > remaining || count > 48i32 { return 0i32 }
+    let y: i32 = bottom
+    while y <= top {
+        if marrow.WorldRead.get_block(dim, x, y, z) != stone { return 0i32 }
+        y = y + 1i32
+    }
+    marrow.WorldWrite.fill_box(dim, x, bottom, z, x, top, z, air)
+    count
+}
+
